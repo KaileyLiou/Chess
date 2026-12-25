@@ -22,7 +22,7 @@ class ChessView:
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
         font_names = ["segoeuisymbol", "applesymbols", "dejavusans", "arialunicodems", None]
-        self.piece_font = pygame.font.SysFont(font_names, int(SQ_SIZE * 0.75))
+        self.piece_font = pygame.font.Font("DejaVuSans.ttf", int(SQ_SIZE * 0.75))
         self.banner_font = pygame.font.SysFont("arial", 36, bold=True)
 
     def draw_game_state(self, board: chess.Board, selected_sq: int | None, valid_moves: list[chess.Move]):
