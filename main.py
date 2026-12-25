@@ -1,3 +1,4 @@
+import asyncio
 import pygame
 import chess
 from view import ChessView, WIDTH, HEIGHT, SQ_SIZE
@@ -5,7 +6,7 @@ from agent import ChessAgent
 
 HUMAN_PLAYS_WHITE = True
 HUMAN_PLAYS_BLACK = False
-AI_DEPTH = 3
+AI_DEPTH = 2
 
 def get_square_from_mouse(pos: tuple[int, int]) -> int:
     x, y = pos
@@ -13,7 +14,7 @@ def get_square_from_mouse(pos: tuple[int, int]) -> int:
     row = y // SQ_SIZE
     return chess.square(col, 7 - row)
 
-def main():
+async def main():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Chess AI")
@@ -85,8 +86,9 @@ def main():
                 running = False
 
         clock.tick(60)
+        await asyncio.sleep(0)
 
     pygame.quit()
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main()) 
