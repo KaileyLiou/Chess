@@ -3,8 +3,6 @@ import chess
 from view import ChessView, WIDTH, HEIGHT, SQ_SIZE
 from agent import ChessAgent
 
-# --- GAME SETTINGS ---
-# Set both to False to watch two AI agents battle each other!
 HUMAN_PLAYS_WHITE = True
 HUMAN_PLAYS_BLACK = False
 AI_DEPTH = 3
@@ -18,10 +16,9 @@ def get_square_from_mouse(pos: tuple[int, int]) -> int:
 def main():
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
-    pygame.display.set_caption("AI Chess - MVC Architecture")
+    pygame.display.set_caption("Chess AI")
     clock = pygame.time.Clock()
 
-    # 1. Initialize Model, View, and Agents
     board = chess.Board()
     view = ChessView(screen)
     
@@ -38,13 +35,12 @@ def main():
             (board.turn == chess.BLACK and HUMAN_PLAYS_BLACK)
         )
 
-        # 2. Handle User Input (Human Turn)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
             
             elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_r:  # Press 'R' to reset game
+                if event.key == pygame.K_r:
                     board.reset()
                     selected_sq = None
                     valid_moves_for_selected = []
@@ -52,10 +48,8 @@ def main():
             elif event.type == pygame.MOUSEBUTTONDOWN and is_human_turn and not board.is_game_over():
                 clicked_sq = get_square_from_mouse(pygame.mouse.get_pos())
                 
-                # Check if player clicked a valid destination square
                 move = chess.Move(selected_sq, clicked_sq) if selected_sq is not None else None
                 
-                # Auto-promote pawns to Queen for simplicity in UI
                 if selected_sq is not None and board.piece_type_at(selected_sq) == chess.PAWN:
                     if chess.square_rank(clicked_sq) in (0, 7):
                         move = chess.Move(selected_sq, clicked_sq, promotion=chess.QUEEN)
@@ -65,7 +59,6 @@ def main():
                     selected_sq = None
                     valid_moves_for_selected = []
                 else:
-                    # Select a piece of the current player's color
                     piece = board.piece_at(clicked_sq)
                     if piece and piece.color == board.turn:
                         selected_sq = clicked_sq
@@ -76,16 +69,13 @@ def main():
                         selected_sq = None
                         valid_moves_for_selected = []
 
-        # 3. Render Current State (Draw before AI thinks so human sees their move!)
         view.draw_game_state(board, selected_sq, valid_moves_for_selected)
         pygame.display.flip()
 
-        # 4. Handle AI Turn
         if not is_human_turn and not board.is_game_over():
-            pygame.time.delay(150)  # Slight pause so humans can follow AI vs AI games
+            pygame.time.delay(150)
             active_agent = white_agent if board.turn == chess.WHITE else black_agent
             
-            # Pass a copy of the board so a buggy agent can't corrupt the real game state!
             ai_move = active_agent.get_move(board.copy())
             
             if ai_move in board.legal_moves:

@@ -1,19 +1,18 @@
 import pygame
 import chess
 
-# Display Constants
 WIDTH, HEIGHT = 640, 640
 DIMENSION = 8
 SQ_SIZE = WIDTH // DIMENSION
 
-# Colors
-LIGHT_SQ = (240, 217, 181)
-DARK_SQ = (181, 136, 99)
-HIGHLIGHT_SQ = (186, 202, 68)
-MOVE_HINT_COLOR = (100, 111, 64)
+# colors
+LIGHT_SQ = (222, 234, 246)
+DARK_SQ = (94, 129, 172)
+HIGHLIGHT_SQ = (246, 214, 110)
+MOVE_HINT_COLOR = (40, 70, 110)
 TEXT_BG = (30, 30, 30)
 
-# Unicode mapping for pieces (No external PNGs needed!)
+# unicode mapping for pieces
 UNICODE_PIECES = {
     'P': '♙', 'N': '♘', 'B': '♗', 'R': '♖', 'Q': '♕', 'K': '♔',
     'p': '♟', 'n': '♞', 'b': '♝', 'r': '♜', 'q': '♛', 'k': '♚'
@@ -22,13 +21,25 @@ UNICODE_PIECES = {
 class ChessView:
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
-        # Use a font that supports Unicode chess symbols across Windows/Mac/Linux
         font_names = ["segoeuisymbol", "applesymbols", "dejavusans", "arialunicodems", None]
         self.piece_font = pygame.font.SysFont(font_names, int(SQ_SIZE * 0.75))
         self.banner_font = pygame.font.SysFont("arial", 36, bold=True)
 
     def draw_game_state(self, board: chess.Board, selected_sq: int | None, valid_moves: list[chess.Move]):
         self._draw_board(selected_sq)
+        if board.move_stack:
+            last = board.peek()
+            for sq in (last.from_square, last.to_square):
+                col = chess.square_file(sq)
+                row = 7 - chess.square_rank(sq)
+                pygame.draw.rect(self.screen, (246, 214, 110),
+                                 (col * SQ_SIZE, row * SQ_SIZE, SQ_SIZE, SQ_SIZE), 5)
+        if board.is_check():
+            king = board.king(board.turn)
+            col = chess.square_file(king)
+            row = 7 - chess.square_rank(king)
+            pygame.draw.rect(self.screen, (200, 40, 40),
+                             (col * SQ_SIZE, row * SQ_SIZE, SQ_SIZE, SQ_SIZE), 5)
         self._draw_move_hints(valid_moves)
         self._draw_pieces(board)
         
@@ -40,7 +51,7 @@ class ChessView:
             for col in range(DIMENSION):
                 color = LIGHT_SQ if (row + col) % 2 == 0 else DARK_SQ
                 
-                # Highlight selected square
+                # highlight selected square
                 sq = chess.square(col, 7 - row)
                 if sq == selected_sq:
                     color = HIGHLIGHT_SQ
@@ -65,13 +76,11 @@ class ChessView:
                 row = 7 - chess.square_rank(sq)
                 symbol = UNICODE_PIECES[piece.symbol()]
                 
-                # Render piece in crisp black or white with a subtle outline effect
                 text_color = (255, 255, 255) if piece.color == chess.WHITE else (15, 15, 15)
                 outline_color = (15, 15, 15) if piece.color == chess.WHITE else (220, 220, 220)
                 
                 center_pos = (col * SQ_SIZE + SQ_SIZE // 2, row * SQ_SIZE + SQ_SIZE // 2)
                 
-                # Draw subtle shadow/outline for contrast on any square
                 outline_surf = self.piece_font.render(symbol, True, outline_color)
                 outline_rect = outline_surf.get_rect(center=(center_pos[0] + 1, center_pos[1] + 1))
                 self.screen.blit(outline_surf, outline_rect)
